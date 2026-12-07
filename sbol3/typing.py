@@ -1,8 +1,11 @@
 from __future__ import annotations
 
-from typing import List, Sequence, Union
+from typing import TYPE_CHECKING, List, Sequence, Union
 
 from .property_base import Property
+
+if TYPE_CHECKING:
+    from .identified import Identified
 
 # URIProperty typing
 uri_list = Union[List[str], Property]

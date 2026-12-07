@@ -1,8 +1,11 @@
+from __future__ import annotations
+
 import math
 from typing import List, Union, Any
 
 from . import *
-from .typing import uri_singleton
+from ._typing import ListValue, Reference, ReferenceList
+from .typing import refobj_list_arg
 
 
 class VariableFeature(Identified):
@@ -16,18 +19,23 @@ class VariableFeature(Identified):
 
     """
 
+    cardinality: str | None
+    variable: Reference
+    variants: ReferenceList
+    variant_collections: ReferenceList
+    variant_derivations: ReferenceList
+    variant_measures: ListValue[SBOLObject]
+
     def __init__(self, cardinality: str, variable: Union[Identified, str],
-                 *, variants: List[Union[Identified, str]] = None,
-                 # We really need to define our own types...
-                 variant_collections: Union[Union[Identified, str],
-                                            List[Union[Identified, str]]] = None,
-                 variant_derivations: List[Union[Identified, str]] = None,
-                 variant_measures: List[Union[Identified, str]] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
-                 identity: str = None,
+                 *, variants: refobj_list_arg | None = None,
+                 variant_collections: refobj_list_arg | None = None,
+                 variant_derivations: refobj_list_arg | None = None,
+                 variant_measures: SBOLObject | list[SBOLObject] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
+                 identity: str | None = None,
                  type_uri: str = SBOL_VARIABLE_FEATURE) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          name=name, description=description,
@@ -39,23 +47,26 @@ class VariableFeature(Identified):
         if variable is None:
             variable = PYSBOL3_MISSING
         # Create properties
-        self.cardinality: uri_singleton = URIProperty(self, SBOL_CARDINALITY, 1, 1,
-                                                      initial_value=cardinality)
-        self.variable = ReferencedObject(self, SBOL_VARIABLE, 1, 1,
-                                         initial_value=variable)
-        self.variants = ReferencedObject(self, SBOL_VARIANT, 0, math.inf,
-                                         initial_value=variants)
-        self.variant_collections = ReferencedObject(self, SBOL_VARIANT_COLLECTION,
-                                                    0, math.inf,
-                                                    initial_value=variant_collections)
-        self.variant_derivations = ReferencedObject(self, SBOL_VARIANT_DERIVATION,
-                                                    0, math.inf,
-                                                    initial_value=variant_derivations)
-        self.variant_measures = OwnedObject(self, SBOL_VARIANT_MEASURE,
-                                            0, math.inf,
-                                            initial_value=variant_measures)
+        setattr(self, 'cardinality', URIProperty(self, SBOL_CARDINALITY, 1, 1, initial_value=cardinality))
+        setattr(self, 'variable', ReferencedObject(self, SBOL_VARIABLE, 1, 1, initial_value=variable))
+        setattr(self, 'variants', ReferencedObject(
+            self, SBOL_VARIANT, 0, math.inf,
+            initial_value=variants,
+        ))
+        setattr(self, 'variant_collections', ReferencedObject(
+            self, SBOL_VARIANT_COLLECTION, 0, math.inf,
+            initial_value=variant_collections,
+        ))
+        setattr(self, 'variant_derivations', ReferencedObject(
+            self, SBOL_VARIANT_DERIVATION, 0, math.inf,
+            initial_value=variant_derivations,
+        ))
+        setattr(self, 'variant_measures', OwnedObject(
+            self, SBOL_VARIANT_MEASURE, 0, math.inf,
+            initial_value=variant_measures,
+        ))
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         # Cardinality must be in the set of valid URIs
         valid_cardinalities = [SBOL_ONE, SBOL_ONE_OR_MORE, SBOL_ZERO_OR_MORE,

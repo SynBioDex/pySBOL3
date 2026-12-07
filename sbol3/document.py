@@ -9,13 +9,16 @@ import posixpath
 import typing as pytyping
 import warnings
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Union
+from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, TypeVar, Union, overload
 
 import pyshacl
 import rdflib
 
 from . import *
 from .object import BUILDER_REGISTER
+
+_TopLevel = TypeVar('_TopLevel', bound=TopLevel)
+_TopLevels = TypeVar('_TopLevels', bound=pytyping.Sequence[TopLevel])
 
 _default_bindings = {
     'sbol': SBOL3_NS,
@@ -52,12 +55,12 @@ class Document:
     _uri_type_map: Dict[str, Callable[[str, str], Identified]] = BUILDER_REGISTER
 
     @staticmethod
-    def open(location: Union[Path, str], file_format: str = None) -> Document:
+    def open(location: Union[Path, str], file_format: str | None = None) -> Document:
         doc = Document()
         doc.read(location, file_format=file_format)
         return doc
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.logger = logging.getLogger(SBOL_LOGGER_NAME)
         self.objects: List[TopLevel] = []
         # Orphans are non-TopLevel objects that are not otherwise linked
@@ -68,7 +71,7 @@ class Document:
         # SBOL. They are stored in _other_rdf for round-tripping purposes.
         self._other_rdf = rdflib.Graph()
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
         Produce a string representation of the Document.
 
@@ -76,7 +79,7 @@ class Document:
         """
         return self.summary()
 
-    def __len__(self):
+    def __len__(self) -> int:
         """
         Get the total number of objects in the Document.
 
@@ -86,10 +89,10 @@ class Document:
         """
         return self.size()
 
-    def __contains__(self, item):
+    def __contains__(self, item: object) -> bool:
         return item in self.objects
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[TopLevel]:
         """Iterate over the top level objects in this document.
 
         >>> import sbol3
@@ -318,7 +321,7 @@ class Document:
         raise ValueError('Provided file format is not a valid one.')
 
     # Formats: 'n3', 'nt', 'turtle', 'xml'
-    def read(self, location: Union[Path, str], file_format: str = None) -> None:
+    def read(self, location: Union[Path, str], file_format: str | None = None) -> None:
         _location = str(location)  # normalize location to a string
         if file_format is None:
             file_format = self._guess_format(_location)
@@ -378,6 +381,14 @@ class Document:
             self._add(obj)
         # return the passed argument
         return objects
+
+    @overload
+    def add(self, objects: _TopLevel) -> _TopLevel:
+        ...
+
+    @overload
+    def add(self, objects: _TopLevels) -> _TopLevels:
+        ...
 
     def add(self,
             objects: Union[TopLevel, pytyping.Sequence[TopLevel]]) -> Union[TopLevel, pytyping.Sequence[TopLevel]]:
@@ -466,7 +477,7 @@ class Document:
             result = result.decode()
         return result
 
-    def write(self, fpath: Union[Path, str], file_format: str = None) -> None:
+    def write(self, fpath: Union[Path, str], file_format: str | None = None) -> None:
         """Write the document to file.
 
         If file_format is None the desired format is guessed from the
@@ -580,7 +591,7 @@ class Document:
             self.parse_shacl_graph(results_graph, report)
         return report
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         """Validate all objects in this document."""
         if report is None:
             report = ValidationReport()
@@ -614,7 +625,7 @@ class Document:
         """
         return visitor.visit_document(self)
 
-    def traverse(self, func: Callable[[Identified], None]):
+    def traverse(self, func: Callable[[Identified], None]) -> None:
         """Enable a traversal of the entire object hierarchy contained
         in this document.
         """
@@ -635,7 +646,7 @@ class Document:
         except KeyError:
             raise ValueError(f'No builder for {type_uri}')
 
-    def summary(self):
+    def summary(self) -> str:
         """
         Produce a string representation of the Document.
         :return: A string representation of the Document.
@@ -665,7 +676,7 @@ class Document:
         summary += str(self.size()) + '\n'
         return summary
 
-    def size(self):
+    def size(self) -> int:
         """
         Get the total number of objects in the Document.
 
@@ -673,7 +684,7 @@ class Document:
         """
         return len(self.objects)
 
-    def remove(self, objects: Iterable[TopLevel]):
+    def remove(self, objects: Iterable[TopLevel]) -> None:
         objects_to_remove = []
         for obj in objects:
             if not isinstance(obj, TopLevel):
@@ -685,7 +696,7 @@ class Document:
         for obj in objects_to_remove:
             obj.remove_from_document()
 
-    def remove_object(self, top_level: TopLevel):
+    def remove_object(self, top_level: TopLevel) -> None:
         """Removes the given TopLevel from this document. No referential
         integrity is updated, and the TopLevel object is not informed
         that it has been removed, so it may still have a pointer to this
@@ -725,7 +736,7 @@ class Document:
     @staticmethod
     def change_object_namespace(top_levels: Iterable[TopLevel],
                                 new_namespace: str,
-                                update_references: Iterable[TopLevel] = None
+                                update_references: Iterable[TopLevel] | None = None
                                 ) -> Any:
         """Change the namespace of all TopLevel objects in `top_levels` to
         new_namespace, regardless of the previous value, while

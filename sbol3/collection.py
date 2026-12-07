@@ -1,7 +1,11 @@
+from __future__ import annotations
+
 import math
 from typing import List, Any
 
 from . import *
+from ._typing import ReferenceList
+from .typing import refobj_list_arg
 
 
 class Collection(TopLevel):
@@ -20,22 +24,23 @@ class Collection(TopLevel):
 
     """
 
+    members: ReferenceList
+
     def __init__(self, identity: str,
-                 *, members: List[str] = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, members: refobj_list_arg | None = None,
+                 namespace: str | None = None,
+                 attachments: refobj_list_arg | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = SBOL_COLLECTION) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          namespace=namespace,
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.members = ReferencedObject(self, SBOL_MEMBER, 0, math.inf,
-                                        initial_value=members)
+        setattr(self, 'members', ReferencedObject(self, SBOL_MEMBER, 0, math.inf, initial_value=members))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_collection` on `visitor` with `self` as the only
@@ -61,13 +66,13 @@ class Experiment(Collection):
     """
 
     def __init__(self, identity: str,
-                 *, members: List[str] = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, members: refobj_list_arg | None = None,
+                 namespace: str | None = None,
+                 attachments: refobj_list_arg | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = SBOL_EXPERIMENT) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          members=members, namespace=namespace,

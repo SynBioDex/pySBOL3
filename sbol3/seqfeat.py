@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import math
 from typing import Any
 
@@ -6,26 +8,30 @@ from . import *
 from .feature import Feature
 from .location import Location
 from .typing import *
+from ._typing import ListValue
 
 
 class SequenceFeature(Feature):
 
+    locations: ListValue[Location]
+
     def __init__(self, locations: Union[Location, List[Location]],
-                 *, roles: List[str] = None, orientation: str = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
-                 identity: str = None,
+                 *, roles: List[str] | None = None, orientation: str | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
+                 identity: str | None = None,
                  type_uri: str = SBOL_SEQUENCE_FEATURE) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          roles=roles, orientation=orientation, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.locations: oo_list = OwnedObject(self, SBOL_LOCATION,
-                                              1, math.inf,
-                                              type_constraint=Location,
-                                              initial_value=locations)
+        setattr(self, 'locations', OwnedObject(
+            self, SBOL_LOCATION, 1, math.inf,
+            type_constraint=Location,
+            initial_value=locations,
+        ))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_sequence_feature` on `visitor` with `self` as the

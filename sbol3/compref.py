@@ -1,8 +1,12 @@
+from __future__ import annotations
+
 from typing import Union, List, Any
 
 from . import *
 # Feature is not exported
 from .feature import Feature
+from ._typing import Reference
+from .typing import refobj_list_arg
 
 
 class ComponentReference(Feature):
@@ -11,25 +15,29 @@ class ComponentReference(Feature):
 
     """
 
+    in_child_of: Reference
+    refers_to: Reference
+
     def __init__(self, in_child_of: Union[SubComponent, str],
                  refers_to: Union[Feature, str],
-                 *, roles: List[str] = None, orientation: str = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
-                 identity: str = None,
+                 *, roles: List[str] | None = None, orientation: str | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
+                 identity: str | None = None,
                  type_uri: str = SBOL_COMPONENT_REFERENCE) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          roles=roles, orientation=orientation, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.in_child_of = ReferencedObject(self, SBOL_IN_CHILD_OF, 1, 1,
-                                            initial_value=in_child_of)
-        self.refers_to = ReferencedObject(self, SBOL_REFERS_TO, 1, 1,
-                                          initial_value=refers_to)
+        setattr(self, 'in_child_of', ReferencedObject(
+            self, SBOL_IN_CHILD_OF, 1, 1,
+            initial_value=in_child_of,
+        ))
+        setattr(self, 'refers_to', ReferencedObject(self, SBOL_REFERS_TO, 1, 1, initial_value=refers_to))
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         # Must have 1 refersTo
         if self.refers_to is None:

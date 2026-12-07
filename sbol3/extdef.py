@@ -7,6 +7,7 @@ from . import *
 # Feature is not exported
 from .feature import Feature
 from .typing import *
+from ._typing import ListValue
 
 
 class ExternallyDefined(Feature):
@@ -16,24 +17,25 @@ class ExternallyDefined(Feature):
 
     """
 
+    types: ListValue[str]
+    definition: str | None
+
     def __init__(self, types: Union[str, list[str]], definition: str,
-                 *, roles: List[str] = None, orientation: str = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
-                 identity: str = None,
+                 *, roles: List[str] | None = None, orientation: str | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
+                 identity: str | None = None,
                  type_uri: str = SBOL_EXTERNALLY_DEFINED):
         super().__init__(identity=identity, type_uri=type_uri,
                          roles=roles, orientation=orientation, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.types: uri_list = URIProperty(self, SBOL_TYPE, 1, math.inf,
-                                           initial_value=types)
-        self.definition: uri_singleton = URIProperty(self, SBOL_DEFINITION, 1, 1,
-                                                     initial_value=definition)
+        setattr(self, 'types', URIProperty(self, SBOL_TYPE, 1, math.inf, initial_value=types))
+        setattr(self, 'definition', URIProperty(self, SBOL_DEFINITION, 1, 1, initial_value=definition))
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         if len(self.types) < 1:
             message = 'ExternallyDefined must contain at least 1 type'

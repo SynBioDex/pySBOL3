@@ -1,4 +1,6 @@
 from __future__ import annotations
+
+from collections.abc import MutableSequence
 import math
 from typing import Any
 
@@ -6,6 +8,7 @@ from . import *
 # Feature is not exported
 from .feature import Feature
 from .typing import *
+from ._typing import ListValue
 
 
 class LocalSubComponent(Feature):
@@ -16,24 +19,28 @@ class LocalSubComponent(Feature):
 
     """
 
+    types: ListValue[str]
+    locations: ListValue[Location]
+
     def __init__(self, types: Union[str, list[str]],
-                 *, locations: Union[Location, List[Location]] = None,
-                 roles: List[str] = None, orientation: str = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
-                 identity: str = None,
+                 *, locations: Union[Location, List[Location]] | None = None,
+                 roles: List[str] | None = None, orientation: str | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
+                 identity: str | None = None,
                  type_uri: str = SBOL_LOCAL_SUBCOMPONENT) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          roles=roles, orientation=orientation, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.types: uri_list = URIProperty(self, SBOL_TYPE, 1, math.inf,
-                                           initial_value=types)
-        self.locations = OwnedObject(self, SBOL_LOCATION, 0, math.inf,
-                                     initial_value=locations,
-                                     type_constraint=Location)
+        setattr(self, 'types', URIProperty(self, SBOL_TYPE, 1, math.inf, initial_value=types))
+        setattr(self, 'locations', OwnedObject(
+            self, SBOL_LOCATION, 0, math.inf,
+            initial_value=locations,
+            type_constraint=Location,
+        ))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_local_sub_component` on `visitor` with `self` as the

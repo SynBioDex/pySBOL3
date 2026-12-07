@@ -1,9 +1,12 @@
 import abc
 import collections
 from collections.abc import Iterable, MutableSequence
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, TypeVar, Union, overload
 
 from sbol3 import ValidationReport
+
+
+_Item = TypeVar('_Item')
 
 
 class Property(abc.ABC):
@@ -100,7 +103,7 @@ class SingletonProperty(Property, abc.ABC):
         return self.to_user(value)
 
 
-class ListProperty(Property, MutableSequence, abc.ABC):
+class ListProperty(Property, MutableSequence[_Item], abc.ABC):
 
     def __delitem__(self, key: Union[int, slice]) -> None:
         self._storage()[self.property_uri].__delitem__(key)
@@ -121,6 +124,14 @@ class ListProperty(Property, MutableSequence, abc.ABC):
         self._storage()[self.property_uri].__setitem__(key, value)
         for val in values:
             self.item_added(val)
+
+    @overload
+    def __getitem__(self, key: int) -> _Item:
+        ...
+
+    @overload
+    def __getitem__(self, key: slice) -> list[_Item]:
+        ...
 
     def __getitem__(self, key: Union[int, slice]) -> Any:
         value = self._storage()[self.property_uri].__getitem__(key)

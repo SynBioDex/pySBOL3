@@ -1,10 +1,13 @@
+from __future__ import annotations
+
 import math
 from typing import Union, List, Any, Optional
 
 from . import *
 # Feature is not exported
 from .feature import Feature
-from .typing import uri_singleton
+from ._typing import ListValue, Reference
+from .typing import refobj_list_arg
 
 
 class SubComponent(Feature):
@@ -17,31 +20,44 @@ class SubComponent(Feature):
 
     """
 
+    role_integration: str | None
+    instance_of: Reference
+    source_locations: ListValue[Location]
+    locations: ListValue[Location]
+
     def __init__(self, instance_of: Union[Identified, str],
                  *, role_integration: Optional[str] = None,
-                 locations: Union[Location, List[Location]] = None,
-                 source_locations: Union[Location, List[Location]] = None,
-                 roles: List[str] = None, orientation: str = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
-                 identity: str = None,
+                 locations: Union[Location, List[Location]] | None = None,
+                 source_locations: Union[Location, List[Location]] | None = None,
+                 roles: List[str] | None = None, orientation: str | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
+                 identity: str | None = None,
                  type_uri: str = SBOL_SUBCOMPONENT) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          roles=roles, orientation=orientation, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.role_integration: uri_singleton = URIProperty(self, SBOL_ROLE, 0, 1,
-                                                           initial_value=role_integration)
-        self.instance_of = ReferencedObject(self, SBOL_INSTANCE_OF, 1, 1,
-                                            initial_value=instance_of)
-        self.source_locations = OwnedObject(self, SBOL_SOURCE_LOCATION, 0, math.inf,
-                                            initial_value=source_locations,
-                                            type_constraint=Location)
-        self.locations = OwnedObject(self, SBOL_LOCATION, 0, math.inf,
-                                     initial_value=locations,
-                                     type_constraint=Location)
+        setattr(self, 'role_integration', URIProperty(
+            self, SBOL_ROLE_INTEGRATION, 0, 1,
+            initial_value=role_integration,
+        ))
+        setattr(self, 'instance_of', ReferencedObject(
+            self, SBOL_INSTANCE_OF, 1, 1,
+            initial_value=instance_of,
+        ))
+        setattr(self, 'source_locations', OwnedObject(
+            self, SBOL_SOURCE_LOCATION, 0, math.inf,
+            initial_value=source_locations,
+            type_constraint=Location,
+        ))
+        setattr(self, 'locations', OwnedObject(
+            self, SBOL_LOCATION, 0, math.inf,
+            initial_value=locations,
+            type_constraint=Location,
+        ))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_sub_component` on `visitor` with `self` as the only

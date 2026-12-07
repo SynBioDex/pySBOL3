@@ -6,6 +6,7 @@ from typing import Union, List, Any, Optional
 from . import *
 from .om_prefix import Prefix
 from .typing import *
+from ._typing import ListValue, Reference
 
 
 class Unit(CustomTopLevel, abc.ABC):
@@ -17,37 +18,45 @@ class Unit(CustomTopLevel, abc.ABC):
 
     """
 
+    symbol: str | None
+    alternative_symbols: ListValue[str]
+    label: str | None
+    alternative_labels: ListValue[str]
+    comment: str | None
+    long_comment: str | None
+
     def __init__(self, identity: str, symbol: str, label: str,
                  type_uri: str,
-                 *, alternative_symbols: List[str] = None,
-                 alternative_labels: List[str] = None,
-                 comment: str = None,
-                 long_comment: str = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None) -> None:
+                 *, alternative_symbols: List[str] | None = None,
+                 alternative_labels: List[str] | None = None,
+                 comment: str | None = None,
+                 long_comment: str | None = None,
+                 namespace: str | None = None,
+                 attachments: List[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: List[str] | None = None,
+                 measures: List[SBOLObject] | None = None) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          namespace=namespace,
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.symbol = TextProperty(self, OM_SYMBOL, 1, 1,
-                                   initial_value=symbol)
-        self.alternative_symbols = TextProperty(self, OM_ALTERNATIVE_SYMBOL,
-                                                0, math.inf,
-                                                initial_value=alternative_symbols)
-        self.label = TextProperty(self, OM_LABEL, 1, 1,
-                                  initial_value=label)
-        self.alternative_labels = TextProperty(self, OM_ALTERNATIVE_LABEL,
-                                               0, math.inf,
-                                               initial_value=alternative_labels)
-        self.comment = TextProperty(self, OM_COMMENT, 0, 1,
-                                    initial_value=comment)
-        self.long_comment = TextProperty(self, OM_LONG_COMMENT, 0, 1,
-                                         initial_value=long_comment)
+        setattr(self, 'symbol', TextProperty(self, OM_SYMBOL, 1, 1, initial_value=symbol))
+        setattr(self, 'alternative_symbols', TextProperty(
+            self, OM_ALTERNATIVE_SYMBOL, 0, math.inf,
+            initial_value=alternative_symbols,
+        ))
+        setattr(self, 'label', TextProperty(self, OM_LABEL, 1, 1, initial_value=label))
+        setattr(self, 'alternative_labels', TextProperty(
+            self, OM_ALTERNATIVE_LABEL, 0, math.inf,
+            initial_value=alternative_labels,
+        ))
+        setattr(self, 'comment', TextProperty(self, OM_COMMENT, 0, 1, initial_value=comment))
+        setattr(self, 'long_comment', TextProperty(
+            self, OM_LONG_COMMENT, 0, 1,
+            initial_value=long_comment,
+        ))
 
 
 class Measure(CustomIdentified):
@@ -56,24 +65,25 @@ class Measure(CustomIdentified):
 
     """
 
+    value: float | None
+    types: ListValue[str]
+    unit: str | None
+
     def __init__(self, value: float, unit: str,
-                 *, types: Optional[str, list[str]] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
-                 identity: str = None,
+                 *, types: str | list[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: List[str] | None = None,
+                 measures: List[SBOLObject] | None = None,
+                 identity: str | None = None,
                  type_uri: str = OM_MEASURE) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          name=name, description=description,
                          derived_from=derived_from, generated_by=generated_by,
                          measures=measures)
-        self.value = FloatProperty(self, OM_HAS_NUMERICAL_VALUE, 1, 1,
-                                   initial_value=value)
-        self.types: uri_list = URIProperty(self, SBOL_TYPE, 0, math.inf,
-                                           initial_value=types)
-        self.unit: uri_singleton = URIProperty(self, OM_HAS_UNIT, 1, 1,
-                                               initial_value=unit)
+        setattr(self, 'value', FloatProperty(self, OM_HAS_NUMERICAL_VALUE, 1, 1, initial_value=value))
+        setattr(self, 'types', URIProperty(self, SBOL_TYPE, 0, math.inf, initial_value=types))
+        setattr(self, 'unit', URIProperty(self, OM_HAS_UNIT, 1, 1, initial_value=unit))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_measure` on `visitor` with `self` as the only
@@ -111,18 +121,21 @@ class SingularUnit(Unit):
 
     """
 
+    unit: Reference
+    factor: float | None
+
     def __init__(self, identity: str, symbol: str, label: str,
-                 *, unit: str = None, factor: float = None,
-                 alternative_symbols: List[str] = None,
-                 alternative_labels: List[str] = None,
-                 comment: str = None,
-                 long_comment: str = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, unit: str | None = None, factor: float | None = None,
+                 alternative_symbols: List[str] | None = None,
+                 alternative_labels: List[str] | None = None,
+                 comment: str | None = None,
+                 long_comment: str | None = None,
+                 namespace: str | None = None,
+                 attachments: List[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: List[str] | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = OM_SINGULAR_UNIT) -> None:
         super().__init__(symbol=symbol, label=label,
                          identity=identity, type_uri=type_uri,
@@ -133,10 +146,8 @@ class SingularUnit(Unit):
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.unit = ReferencedObject(self, OM_HAS_UNIT, 0, 1,
-                                     initial_value=unit)
-        self.factor = FloatProperty(self, OM_HAS_FACTOR, 0, 1,
-                                    initial_value=factor)
+        setattr(self, 'unit', ReferencedObject(self, OM_HAS_UNIT, 0, 1, initial_value=unit))
+        setattr(self, 'factor', FloatProperty(self, OM_HAS_FACTOR, 0, 1, initial_value=factor))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_singular_unit` on `visitor` with `self` as the only
@@ -174,19 +185,22 @@ class PrefixedUnit(Unit):
 
     """
 
+    unit: Reference
+    prefix: Reference
+
     def __init__(self, identity: str, symbol: str, label: str,
                  unit: Union[Unit, str],
                  prefix: Union[Prefix, str],
-                 *, alternative_symbols: List[str] = None,
-                 alternative_labels: List[str] = None,
-                 comment: str = None,
-                 long_comment: str = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, alternative_symbols: List[str] | None = None,
+                 alternative_labels: List[str] | None = None,
+                 comment: str | None = None,
+                 long_comment: str | None = None,
+                 namespace: str | None = None,
+                 attachments: List[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: List[str] | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = OM_PREFIXED_UNIT) -> None:
         super().__init__(symbol=symbol, label=label,
                          identity=identity, type_uri=type_uri,
@@ -197,10 +211,8 @@ class PrefixedUnit(Unit):
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.unit = ReferencedObject(self, OM_HAS_UNIT, 1, 1,
-                                     initial_value=unit)
-        self.prefix = ReferencedObject(self, OM_HAS_PREFIX, 1, 1,
-                                       initial_value=prefix)
+        setattr(self, 'unit', ReferencedObject(self, OM_HAS_UNIT, 1, 1, initial_value=unit))
+        setattr(self, 'prefix', ReferencedObject(self, OM_HAS_PREFIX, 1, 1, initial_value=prefix))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_prefixed_unit` on `visitor` with `self` as the only

@@ -11,6 +11,7 @@ from typing import Any, Callable, Dict, Optional
 
 from . import *
 from .typing import *
+from ._typing import ReferenceList
 
 
 class TopLevel(Identified):
@@ -22,6 +23,9 @@ class TopLevel(Identified):
     by their URIs using shared aggregation.
 
     """
+
+    namespace: str | None
+    attachments: ReferenceList
 
     def __init__(self, identity: str, type_uri: str,
                  *, namespace: Optional[str] = None,
@@ -46,10 +50,11 @@ class TopLevel(Identified):
             msg = 'Namespace must be a prefix of identity.'
             msg += f' Namespace {namespace} is not a prefix of {self.identity}.'
             raise ValueError(msg)
-        self.namespace = URIProperty(self, SBOL_NAMESPACE, 1, 1,
-                                     initial_value=namespace)
-        self.attachments = ReferencedObject(self, SBOL_HAS_ATTACHMENT, 0, math.inf,
-                                            initial_value=attachments)
+        setattr(self, 'namespace', URIProperty(self, SBOL_NAMESPACE, 1, 1, initial_value=namespace))
+        setattr(self, 'attachments', ReferencedObject(
+            self, SBOL_HAS_ATTACHMENT, 0, math.inf,
+            initial_value=attachments,
+        ))
 
     @staticmethod
     def default_namespace(namespace: Union[None, str], identity: str) -> str:
@@ -97,7 +102,7 @@ class TopLevel(Identified):
                 msg += f' of the identity {self.identity}'
                 report.addError(self.identity, 'sbol3-10301', msg)
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         self._validate_namespace(report)
         return report
@@ -139,7 +144,7 @@ class TopLevel(Identified):
         # Set display_id of new object
         self._display_id = self._extract_display_id(self._identity)
 
-    def clone(self, new_identity: str = None) -> 'TopLevel':
+    def clone(self, new_identity: str | None = None) -> 'TopLevel':
         obj = copy.deepcopy(self)
         identity_map = {self.identity: obj}
         # Set identity of new object

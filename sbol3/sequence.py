@@ -9,6 +9,9 @@ from .typing import *
 
 class Sequence(TopLevel):
 
+    elements: str | None
+    encoding: str | None
+
     def __init__(self, identity: str,
                  *,  # Keywords only after this
                  elements: Optional[str] = None,
@@ -26,12 +29,10 @@ class Sequence(TopLevel):
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.elements = TextProperty(self, SBOL_ELEMENTS, 0, 1,
-                                     initial_value=elements)
-        self.encoding: uri_singleton = URIProperty(self, SBOL_ENCODING, 0, 1,
-                                                   initial_value=encoding)
+        setattr(self, 'elements', TextProperty(self, SBOL_ELEMENTS, 0, 1, initial_value=elements))
+        setattr(self, 'encoding', URIProperty(self, SBOL_ENCODING, 0, 1, initial_value=encoding))
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         # If sequence is set, encoding is REQUIRED
         if self.elements and not self.encoding:

@@ -11,6 +11,7 @@ import rdflib
 from . import *
 from .typing import *
 from .utils import parse_class_name
+from ._typing import ListValue, ReferenceList
 
 
 def is_valid_display_id(display_id: str) -> bool:
@@ -69,6 +70,12 @@ class Identified(SBOLObject):
 
     """
 
+    name: str | None
+    description: str | None
+    derived_from: ListValue[str]
+    generated_by: ReferenceList
+    measures: ListValue[Identified]
+
     def __init__(self, identity: str, type_uri: str,
                  *, name: Optional[str] = None,
                  description: Optional[str] = None,
@@ -104,26 +111,31 @@ class Identified(SBOLObject):
         super().__init__(identity)
         self._document = None
         self._display_id = TextProperty(self, SBOL_DISPLAY_ID, 0, 1)
-        self.name = TextProperty(self, SBOL_NAME, 0, 1, initial_value=name)
-        self.description = TextProperty(self, SBOL_DESCRIPTION, 0, 1,
-                                        initial_value=description)
-        self.derived_from = URIProperty(self, PROV_DERIVED_FROM, 0, math.inf,
-                                        initial_value=derived_from)
-        self.generated_by = ReferencedObject(self, PROV_GENERATED_BY, 0, math.inf,
-                                             initial_value=generated_by)
+        setattr(self, 'name', TextProperty(self, SBOL_NAME, 0, 1, initial_value=name))
+        setattr(self, 'description', TextProperty(self, SBOL_DESCRIPTION, 0, 1, initial_value=description))
+        setattr(self, 'derived_from', URIProperty(
+            self, PROV_DERIVED_FROM, 0, math.inf,
+            initial_value=derived_from,
+        ))
+        setattr(self, 'generated_by', ReferencedObject(
+            self, PROV_GENERATED_BY, 0, math.inf,
+            initial_value=generated_by,
+        ))
         # The type_constraint for measures should really be Measure but
         # that's a circular dependency. Instead we make the type constraint
         # Identified to constrain it somewhat. Identified is the best we
         # can do since every other SBOL class requires Identified to be defined.
-        self.measures = OwnedObject(self, SBOL_HAS_MEASURE, 0, math.inf,
-                                    initial_value=measures,
-                                    type_constraint=Identified)
+        setattr(self, 'measures', OwnedObject(
+            self, SBOL_HAS_MEASURE, 0, math.inf,
+            initial_value=measures,
+            type_constraint=Identified,
+        ))
         # Identity has been set by the SBOLObject constructor
         self._display_id = self._extract_display_id(self.identity)
         self._rdf_types = URIProperty(self, RDF_TYPE, 1, math.inf,
                                       initial_value=[type_uri])
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f'<{self.__class__.__name__} {self.identity}>'
 
     @staticmethod
@@ -144,11 +156,11 @@ class Identified(SBOLObject):
         return extract_display_id(identity)
 
     @property
-    def display_name(self):
+    def display_name(self) -> str | None:
         return self.name if self.name else self._display_id
 
     @property
-    def type_uri(self):
+    def type_uri(self) -> str:
         return self._rdf_types[0]
 
     @property
@@ -156,7 +168,7 @@ class Identified(SBOLObject):
         return self._document
 
     @document.setter
-    def document(self, value):
+    def document(self, value: Document | None) -> None:
         self._document = value
         # Now assign document to the whole object hierarchy
         # rooted here
@@ -215,7 +227,7 @@ class Identified(SBOLObject):
         return result + 1
 
     @property
-    def display_id(self):
+    def display_id(self) -> str | None:
         # display_id is a read only property
         return self._display_id
 
@@ -246,7 +258,7 @@ class Identified(SBOLObject):
             if isinstance(v, Property):
                 v.validate(k, report)
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         if report is None:
             report = ValidationReport()
         # Do validations for Identified
@@ -287,7 +299,7 @@ class Identified(SBOLObject):
         message = f'accept is not implemented for {type(self).__qualname__}'
         raise NotImplementedError(message)
 
-    def traverse(self, func: Callable[['Identified'], None]):
+    def traverse(self, func: Callable[['Identified'], None]) -> None:
         """Enable a traversal of this object and all of its children by
         invoking the passed function on all objects.
         """

@@ -1,7 +1,11 @@
+from __future__ import annotations
+
 import math
 from typing import Union, List, Any, Optional
 
 from . import *
+from ._typing import ListValue, Reference
+from .typing import refobj_list_arg
 
 
 class CombinatorialDerivation(TopLevel):
@@ -17,31 +21,34 @@ class CombinatorialDerivation(TopLevel):
 
     """
 
+    strategy: str | None
+    template: Reference
+    variable_features: ListValue[VariableFeature]
+
     def __init__(self, identity: str, template: Union[Component, str],
                  *, strategy: Optional[str] = None,
-                 variable_features: List[str] = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 variable_features: List[str] | None = None,
+                 namespace: str | None = None,
+                 attachments: refobj_list_arg | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = SBOL_COMBINATORIAL_DERIVATION) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          namespace=namespace,
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.strategy = URIProperty(self, SBOL_STRATEGY, 0, 1,
-                                    initial_value=strategy)
-        self.template = ReferencedObject(self, SBOL_TEMPLATE, 1, 1,
-                                         initial_value=template)
-        self.variable_features = OwnedObject(self, SBOL_VARIABLE_FEATURES,
-                                             0, math.inf,
-                                             initial_value=variable_features,
-                                             type_constraint=VariableFeature)
+        setattr(self, 'strategy', URIProperty(self, SBOL_STRATEGY, 0, 1, initial_value=strategy))
+        setattr(self, 'template', ReferencedObject(self, SBOL_TEMPLATE, 1, 1, initial_value=template))
+        setattr(self, 'variable_features', OwnedObject(
+            self, SBOL_VARIABLE_FEATURES, 0, math.inf,
+            initial_value=variable_features,
+            type_constraint=VariableFeature,
+        ))
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         if self.strategy is not None:
             valid_strategies = [SBOL_ENUMERATE, SBOL_SAMPLE]

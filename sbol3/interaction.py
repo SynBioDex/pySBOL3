@@ -1,9 +1,12 @@
 from __future__ import annotations
+
+from collections.abc import MutableSequence
 import math
 from typing import List, Any
 
 from . import *
 from .typing import *
+from ._typing import ListValue
 
 
 class Interaction(Identified):
@@ -21,23 +24,27 @@ class Interaction(Identified):
 
     """
 
+    types: ListValue[str]
+    participations: ListValue[Participation]
+
     def __init__(self, types: Union[str, list[str]],
-                 *, participations: List[Participation] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
-                 identity: str = None,
+                 *, participations: List[Participation] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
+                 identity: str | None = None,
                  type_uri: str = SBOL_INTERACTION) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          name=name, description=description,
                          derived_from=derived_from, generated_by=generated_by,
                          measures=measures)
-        self.types: uri_list = URIProperty(self, SBOL_TYPE, 1, math.inf,
-                                           initial_value=types)
-        self.participations = OwnedObject(self, SBOL_PARTICIPATIONS, 0, math.inf,
-                                          initial_value=participations,
-                                          type_constraint=Participation)
+        setattr(self, 'types', URIProperty(self, SBOL_TYPE, 1, math.inf, initial_value=types))
+        setattr(self, 'participations', OwnedObject(
+            self, SBOL_PARTICIPATIONS, 0, math.inf,
+            initial_value=participations,
+            type_constraint=Participation,
+        ))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_interaction` on `visitor` with `self` as the only
