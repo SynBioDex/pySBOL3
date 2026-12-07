@@ -1,3 +1,6 @@
+# Explicit re-exports make the package API visible to static type checkers.
+# pylint: disable=useless-import-alias
+
 __version__ = '1.2'
 
 from .constants import *

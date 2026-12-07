@@ -79,10 +79,10 @@ class ReferencedObjectList(ReferencedObjectMixin, ListProperty[ReferencedURI]):
     if TYPE_CHECKING:
         # These inherited methods pass values through from_user(), which
         # accepts both SBOL objects and URI strings.
-        def append(self, value: ReferenceInput, /) -> None:
+        def append(self, value: ReferenceInput, /) -> None:  # pylint: disable=arguments-differ
             ...
 
-        def extend(self, values: Iterable[ReferenceInput], /) -> None:
+        def extend(self, values: Iterable[ReferenceInput], /) -> None:  # pylint: disable=arguments-differ
             ...
 
         def insert(self, index: int, value: ReferenceInput) -> None:
