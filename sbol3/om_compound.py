@@ -1,9 +1,12 @@
+from __future__ import annotations
+
 import abc
 from typing import Union, List, Any
 
 from . import *
 
 from .om_unit import Unit
+from ._typing import Reference
 
 
 class CompoundUnit(Unit, abc.ABC):
@@ -15,16 +18,16 @@ class CompoundUnit(Unit, abc.ABC):
 
     def __init__(self, identity: str, symbol: str, label: str,
                  type_uri: str,
-                 *, alternative_symbols: List[str] = None,
-                 alternative_labels: List[str] = None,
-                 comment: str = None,
-                 long_comment: str = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None) -> None:
+                 *, alternative_symbols: List[str] | None = None,
+                 alternative_labels: List[str] | None = None,
+                 comment: str | None = None,
+                 long_comment: str | None = None,
+                 namespace: str | None = None,
+                 attachments: List[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: List[str] | None = None,
+                 measures: List[SBOLObject] | None = None) -> None:
         super().__init__(symbol=symbol, label=label,
                          identity=identity, type_uri=type_uri,
                          alternative_symbols=alternative_symbols,
@@ -43,18 +46,21 @@ class UnitMultiplication(CompoundUnit):
 
     """
 
+    term1: Reference
+    term2: Reference
+
     def __init__(self, identity: str, symbol: str, label: str,
                  term1: Union[Unit, str], term2: Union[Unit, str],
-                 *, alternative_symbols: List[str] = None,
-                 alternative_labels: List[str] = None,
-                 comment: str = None,
-                 long_comment: str = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, alternative_symbols: List[str] | None = None,
+                 alternative_labels: List[str] | None = None,
+                 comment: str | None = None,
+                 long_comment: str | None = None,
+                 namespace: str | None = None,
+                 attachments: List[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: List[str] | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = OM_UNIT_MULTIPLICATION) -> None:
         super().__init__(symbol=symbol, label=label,
                          identity=identity, type_uri=type_uri,
@@ -65,10 +71,8 @@ class UnitMultiplication(CompoundUnit):
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.term1 = ReferencedObject(self, OM_HAS_TERM1, 1, 1,
-                                      initial_value=term1)
-        self.term2 = ReferencedObject(self, OM_HAS_TERM2, 1, 1,
-                                      initial_value=term2)
+        setattr(self, 'term1', ReferencedObject(self, OM_HAS_TERM1, 1, 1, initial_value=term1))
+        setattr(self, 'term2', ReferencedObject(self, OM_HAS_TERM2, 1, 1, initial_value=term2))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_unit_multiplication` on `visitor` with `self` as the
@@ -107,18 +111,21 @@ class UnitDivision(CompoundUnit):
 
     """
 
+    numerator: Reference
+    denominator: Reference
+
     def __init__(self, identity: str, symbol: str, label: str,
                  numerator: Union[Unit, str], denominator: Union[Unit, str],
-                 *, alternative_symbols: List[str] = None,
-                 alternative_labels: List[str] = None,
-                 comment: str = None,
-                 long_comment: str = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, alternative_symbols: List[str] | None = None,
+                 alternative_labels: List[str] | None = None,
+                 comment: str | None = None,
+                 long_comment: str | None = None,
+                 namespace: str | None = None,
+                 attachments: List[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: List[str] | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = OM_UNIT_DIVISION) -> None:
         super().__init__(symbol=symbol, label=label,
                          identity=identity, type_uri=type_uri,
@@ -129,10 +136,11 @@ class UnitDivision(CompoundUnit):
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.numerator = ReferencedObject(self, OM_HAS_NUMERATOR, 1, 1,
-                                          initial_value=numerator)
-        self.denominator = ReferencedObject(self, OM_HAS_DENOMINATOR, 1, 1,
-                                            initial_value=denominator)
+        setattr(self, 'numerator', ReferencedObject(self, OM_HAS_NUMERATOR, 1, 1, initial_value=numerator))
+        setattr(self, 'denominator', ReferencedObject(
+            self, OM_HAS_DENOMINATOR, 1, 1,
+            initial_value=denominator,
+        ))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_unit_division` on `visitor` with `self` as the only
@@ -170,18 +178,21 @@ class UnitExponentiation(CompoundUnit):
 
     """
 
+    base: Reference
+    exponent: int | None
+
     def __init__(self, identity: str, symbol: str, label: str,
                  base: Union[Unit, str], exponent: int,
-                 *, alternative_symbols: List[str] = None,
-                 alternative_labels: List[str] = None,
-                 comment: str = None,
-                 long_comment: str = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, alternative_symbols: List[str] | None = None,
+                 alternative_labels: List[str] | None = None,
+                 comment: str | None = None,
+                 long_comment: str | None = None,
+                 namespace: str | None = None,
+                 attachments: List[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: List[str] | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = OM_UNIT_EXPONENTIATION) -> None:
         super().__init__(symbol=symbol, label=label,
                          identity=identity, type_uri=type_uri,
@@ -192,10 +203,8 @@ class UnitExponentiation(CompoundUnit):
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.base = ReferencedObject(self, OM_HAS_BASE, 1, 1,
-                                     initial_value=base)
-        self.exponent = IntProperty(self, OM_HAS_EXPONENT, 1, 1,
-                                    initial_value=exponent)
+        setattr(self, 'base', ReferencedObject(self, OM_HAS_BASE, 1, 1, initial_value=base))
+        setattr(self, 'exponent', IntProperty(self, OM_HAS_EXPONENT, 1, 1, initial_value=exponent))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_unit_exponentiation` on `visitor` with `self` as the

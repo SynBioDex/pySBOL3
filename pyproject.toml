@@ -46,9 +46,13 @@ dev = [
 
 [tool.setuptools]
 packages = ["sbol3", "sbol3.rdf"]
+package-data.sbol3 = ["py.typed"]
+package-data."sbol3.rdf" = ["*.ttl"]
 
 [tool.pytest.ini_options]
 testpath = ["test"]
 
-# [tool.setuptools.package-data]
-# sbol3 = ["*.ttl"]
+[tool.pyright]
+include = ["test/typing_api.py"]
+pythonVersion = "3.11"
+typeCheckingMode = "strict"

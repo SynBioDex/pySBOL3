@@ -1,18 +1,20 @@
 from __future__ import annotations
 
-from typing import Any, List, Optional, Union
+from collections.abc import Iterable
+from typing import TYPE_CHECKING, Any, List, Optional, Union, overload
 
 import rdflib
 
 from . import *
+from ._typing import ReferenceInput
 
 
 class ReferencedURI(str):
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         return super().__eq__(other)
 
-    def lookup(self):
+    def lookup(self) -> Identified | None:
         if hasattr(self, 'parent'):
             return self.parent.document.find(str(self))
 
@@ -22,7 +24,7 @@ class ReferencedURI(str):
 
 class ReferencedObjectMixin:
 
-    def to_user(self, value: Any) -> str:
+    def to_user(self, value: Any) -> ReferencedURI:
         result = ReferencedURI(str(value))
         if hasattr(self, 'property_owner'):
             parent = self.property_owner
@@ -60,7 +62,7 @@ class ReferencedObjectSingleton(ReferencedObjectMixin, SingletonProperty):
     def __init__(self, property_owner: Any, property_uri: str,
                  lower_bound: int, upper_bound: int,
                  validation_rules: Optional[List] = None,
-                 initial_value: Optional[Union[Identified, str]] = None) -> None:
+                 initial_value: ReferenceInput | None = None) -> None:
         super().__init__(property_owner, property_uri,
                          lower_bound, upper_bound, validation_rules)
         if initial_value is not None:
@@ -72,12 +74,35 @@ class ReferencedObjectSingleton(ReferencedObjectMixin, SingletonProperty):
         # self.maybe_add_to_document(value)
 
 
-class ReferencedObjectList(ReferencedObjectMixin, ListProperty):
+class ReferencedObjectList(ReferencedObjectMixin, ListProperty[ReferencedURI]):
+
+    if TYPE_CHECKING:
+        # These inherited methods pass values through from_user(), which
+        # accepts both SBOL objects and URI strings.
+        def append(self, value: ReferenceInput, /) -> None:  # pylint: disable=arguments-differ
+            ...
+
+        def extend(self, values: Iterable[ReferenceInput], /) -> None:  # pylint: disable=arguments-differ
+            ...
+
+        def insert(self, index: int, value: ReferenceInput) -> None:
+            ...
+
+        @overload
+        def __setitem__(self, key: int, value: ReferenceInput) -> None:
+            ...
+
+        @overload
+        def __setitem__(self, key: slice, value: Iterable[ReferenceInput]) -> None:
+            ...
+
+        def __setitem__(self, key: int | slice, value: ReferenceInput | Iterable[ReferenceInput]) -> None:
+            ...
 
     def __init__(self, property_owner: Any, property_uri: str,
                  lower_bound: int, upper_bound: int,
                  validation_rules: Optional[List] = None,
-                 initial_value: Optional[list[Union[Identified, str]]] = None) -> None:
+                 initial_value: ReferenceInput | Iterable[ReferenceInput] | None = None) -> None:
         super().__init__(property_owner, property_uri,
                          lower_bound, upper_bound, validation_rules)
         if initial_value is not None:
@@ -95,9 +120,8 @@ class ReferencedObjectList(ReferencedObjectMixin, ListProperty):
 def ReferencedObject(property_owner: Any, property_uri: str,
                      lower_bound: int, upper_bound: Union[int, float],
                      validation_rules: Optional[List] = None,
-                     initial_value: Optional[Union[Union[Identified, str],
-                                                   list[Union[Identified, str]]]] = None
-                     ) -> Union[ReferencedURI, list[ReferencedURI], Property]:
+                     initial_value: ReferenceInput | Iterable[ReferenceInput] | None = None
+                     ) -> ReferencedObjectSingleton | ReferencedObjectList:
     if upper_bound == 1:
         return ReferencedObjectSingleton(property_owner, property_uri,
                                          lower_bound, upper_bound,

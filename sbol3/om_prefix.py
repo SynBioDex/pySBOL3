@@ -1,8 +1,11 @@
+from __future__ import annotations
+
 import abc
 import math
 from typing import List, Any
 
 from . import *
+from ._typing import ListValue
 
 
 class Prefix(CustomTopLevel, abc.ABC):
@@ -15,41 +18,49 @@ class Prefix(CustomTopLevel, abc.ABC):
 
     """
 
+    symbol: str | None
+    alternative_symbols: ListValue[str]
+    label: str | None
+    alternative_labels: ListValue[str]
+    comment: str | None
+    long_comment: str | None
+    factor: float | None
+
     def __init__(self, identity: str, symbol: str, label: str,
                  factor: float, type_uri: str,
-                 *, alternative_symbols: List[str] = None,
-                 alternative_labels: List[str] = None,
-                 comment: str = None,
-                 long_comment: str = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None) -> None:
+                 *, alternative_symbols: List[str] | None = None,
+                 alternative_labels: List[str] | None = None,
+                 comment: str | None = None,
+                 long_comment: str | None = None,
+                 namespace: str | None = None,
+                 attachments: List[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: List[str] | None = None,
+                 measures: List[SBOLObject] | None = None) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          namespace=namespace,
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.symbol = TextProperty(self, OM_SYMBOL, 1, 1,
-                                   initial_value=symbol)
-        self.alternative_symbols = TextProperty(self, OM_ALTERNATIVE_SYMBOL,
-                                                0, math.inf,
-                                                initial_value=alternative_symbols)
-        self.label = TextProperty(self, OM_LABEL, 1, 1,
-                                  initial_value=label)
-        self.alternative_labels = TextProperty(self, OM_ALTERNATIVE_LABEL,
-                                               0, math.inf,
-                                               initial_value=alternative_labels)
-        self.comment = TextProperty(self, OM_COMMENT, 0, 1,
-                                    initial_value=comment)
-        self.long_comment = TextProperty(self, OM_LONG_COMMENT, 0, 1,
-                                         initial_value=long_comment)
-        self.factor = FloatProperty(self, OM_HAS_FACTOR, 1, 1,
-                                    initial_value=factor)
+        setattr(self, 'symbol', TextProperty(self, OM_SYMBOL, 1, 1, initial_value=symbol))
+        setattr(self, 'alternative_symbols', TextProperty(
+            self, OM_ALTERNATIVE_SYMBOL, 0, math.inf,
+            initial_value=alternative_symbols,
+        ))
+        setattr(self, 'label', TextProperty(self, OM_LABEL, 1, 1, initial_value=label))
+        setattr(self, 'alternative_labels', TextProperty(
+            self, OM_ALTERNATIVE_LABEL, 0, math.inf,
+            initial_value=alternative_labels,
+        ))
+        setattr(self, 'comment', TextProperty(self, OM_COMMENT, 0, 1, initial_value=comment))
+        setattr(self, 'long_comment', TextProperty(
+            self, OM_LONG_COMMENT, 0, 1,
+            initial_value=long_comment,
+        ))
+        setattr(self, 'factor', FloatProperty(self, OM_HAS_FACTOR, 1, 1, initial_value=factor))
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         if not self.symbol:
             message = 'Prefix must contain a symbol'
@@ -71,16 +82,16 @@ class SIPrefix(Prefix):
 
     def __init__(self, identity: str, symbol: str, label: str,
                  factor: float,
-                 *, alternative_symbols: List[str] = None,
-                 alternative_labels: List[str] = None,
-                 comment: str = None,
-                 long_comment: str = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, alternative_symbols: List[str] | None = None,
+                 alternative_labels: List[str] | None = None,
+                 comment: str | None = None,
+                 long_comment: str | None = None,
+                 namespace: str | None = None,
+                 attachments: List[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: List[str] | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = OM_SI_PREFIX) -> None:
         super().__init__(symbol=symbol, label=label, factor=factor,
                          identity=identity, type_uri=type_uri,
@@ -129,16 +140,16 @@ class BinaryPrefix(Prefix):
 
     def __init__(self, identity: str, symbol: str, label: str,
                  factor: float,
-                 *, alternative_symbols: List[str] = None,
-                 alternative_labels: List[str] = None,
-                 comment: str = None,
-                 long_comment: str = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, alternative_symbols: List[str] | None = None,
+                 alternative_labels: List[str] | None = None,
+                 comment: str | None = None,
+                 long_comment: str | None = None,
+                 namespace: str | None = None,
+                 attachments: List[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: List[str] | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = OM_BINARY_PREFIX) -> None:
         super().__init__(symbol=symbol, label=label, factor=factor,
                          identity=identity, type_uri=type_uri,

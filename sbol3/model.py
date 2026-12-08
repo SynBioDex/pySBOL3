@@ -1,7 +1,10 @@
+from __future__ import annotations
+
 from typing import List, Any
 
 from . import *
 from .typing import uri_singleton
+from .typing import refobj_list_arg
 
 
 class Model(TopLevel):
@@ -14,28 +17,29 @@ class Model(TopLevel):
 
     """
 
+    source: str | None
+    language: str | None
+    framework: str | None
+
     def __init__(self, identity: str, source: str, language: str,
                  framework: str,
-                 *, namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, namespace: str | None = None,
+                 attachments: refobj_list_arg | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = SBOL_MODEL) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          namespace=namespace,
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.source: uri_singleton = URIProperty(self, SBOL_SOURCE, 1, 1,
-                                                 initial_value=source)
-        self.language: uri_singleton = URIProperty(self, SBOL_LANGUAGE, 1, 1,
-                                                   initial_value=language)
-        self.framework: uri_singleton = URIProperty(self, SBOL_FRAMEWORK, 1, 1,
-                                                    initial_value=framework)
+        setattr(self, 'source', URIProperty(self, SBOL_SOURCE, 1, 1, initial_value=source))
+        setattr(self, 'language', URIProperty(self, SBOL_LANGUAGE, 1, 1, initial_value=language))
+        setattr(self, 'framework', URIProperty(self, SBOL_FRAMEWORK, 1, 1, initial_value=framework))
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         # The source property is REQUIRED and MUST contain a URI reference (Section 6.8)
         if not self.source:

@@ -1,6 +1,7 @@
 from typing import List, Any
 
 from . import *
+from .typing import refobj_list_arg
 
 
 class ExperimentalData(TopLevel):
@@ -13,12 +14,12 @@ class ExperimentalData(TopLevel):
     """
 
     def __init__(self, identity: str,
-                 *, namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, namespace: str | None = None,
+                 attachments: refobj_list_arg | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = SBOL_EXPERIMENTAL_DATA):
         super().__init__(identity=identity, type_uri=type_uri,
                          namespace=namespace,

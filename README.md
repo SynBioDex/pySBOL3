@@ -31,6 +31,10 @@ and follow
 [GitHub flow](https://guides.github.com/introduction/flow/)
 for development.
 
+pySBOL3 publishes inline type annotations and a `py.typed` marker. Annotate public properties with the values they expose. Reference properties read as URI strings with a `lookup()` method and accept either SBOL objects or URI strings. Owned collections retain their child types.
+
+After installing the package in a virtual environment, check the public typing contract with `uvx --from pyright==1.1.414 pyright --pythonpath .venv/bin/python`.
+
 ## Acknowledgements
 
 If you use pySBOL3 please cite:

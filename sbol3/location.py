@@ -1,8 +1,10 @@
+from __future__ import annotations
+
 import abc
 from typing import Union, Any, Optional
 
 from . import *
-from .typing import uri_singleton
+from ._typing import Reference
 
 int_property = Union[IntProperty, int]
 
@@ -14,19 +16,20 @@ class Location(Identified, abc.ABC):
 
     """
 
+    orientation: str | None
+    order: int | None
+    sequence: Reference
+
     def __init__(self, sequence: Union[Sequence, str],
                  identity: str, type_uri: str,
                  *, orientation: Optional[str] = None,
-                 order: int = None) -> None:
+                 order: int | None = None) -> None:
         super().__init__(identity=identity, type_uri=type_uri)
-        self.orientation: uri_singleton = URIProperty(self, SBOL_ORIENTATION, 0, 1,
-                                                      initial_value=orientation)
-        self.order = IntProperty(self, SBOL_ORDER, 0, 1,
-                                 initial_value=order)
-        self.sequence = ReferencedObject(self, SBOL_SEQUENCES, 1, 1,
-                                         initial_value=sequence)
+        setattr(self, 'orientation', URIProperty(self, SBOL_ORIENTATION, 0, 1, initial_value=orientation))
+        setattr(self, 'order', IntProperty(self, SBOL_ORDER, 0, 1, initial_value=order))
+        setattr(self, 'sequence', ReferencedObject(self, SBOL_SEQUENCES, 1, 1, initial_value=sequence))
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         if not self.sequence:
             message = f'Location {self.identity} does not have a sequence'
@@ -45,19 +48,20 @@ class Range(Location):
 
     """
 
+    start: int | None
+    end: int | None
+
     def __init__(self, sequence: Union[Sequence, str], start: int, end: int,
-                 *, orientation: str = None,
-                 order: int = None,
-                 identity: str = None, type_uri: str = SBOL_RANGE) -> None:
+                 *, orientation: str | None = None,
+                 order: int | None = None,
+                 identity: str | None = None, type_uri: str = SBOL_RANGE) -> None:
         super().__init__(sequence=sequence, orientation=orientation,
                          order=order, identity=identity,
                          type_uri=type_uri)
-        self.start: int_property = IntProperty(self, SBOL_START, 1, 1,
-                                               initial_value=start)
-        self.end: int_property = IntProperty(self, SBOL_END, 1, 1,
-                                             initial_value=end)
+        setattr(self, 'start', IntProperty(self, SBOL_START, 1, 1, initial_value=start))
+        setattr(self, 'end', IntProperty(self, SBOL_END, 1, 1, initial_value=end))
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         if self.start < 1:
             message = 'Range.start must be greater than 0'
@@ -112,17 +116,18 @@ class Cut(Location):
 
     """
 
+    at: int | None
+
     def __init__(self, sequence: Union[Sequence, str], at: int,
-                 *, orientation: str = None,
-                 order: int = None,
-                 identity: str = None, type_uri: str = SBOL_CUT) -> None:
+                 *, orientation: str | None = None,
+                 order: int | None = None,
+                 identity: str | None = None, type_uri: str = SBOL_CUT) -> None:
         super().__init__(sequence=sequence, orientation=orientation,
                          order=order, identity=identity,
                          type_uri=type_uri)
-        self.at: int_property = IntProperty(self, SBOL_START, 1, 1,
-                                            initial_value=at)
+        setattr(self, 'at', IntProperty(self, SBOL_START, 1, 1, initial_value=at))
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         if self.at < 0:
             message = 'Cut property "at" must be >= 0'
@@ -164,9 +169,9 @@ class EntireSequence(Location):
     """
 
     def __init__(self, sequence: Union[Sequence, str],
-                 *, orientation: str = None,
-                 order: int = None,
-                 identity: str = None,
+                 *, orientation: str | None = None,
+                 order: int | None = None,
+                 identity: str | None = None,
                  type_uri: str = SBOL_ENTIRE_SEQUENCE) -> None:
         super().__init__(sequence=sequence, orientation=orientation,
                          order=order, identity=identity,

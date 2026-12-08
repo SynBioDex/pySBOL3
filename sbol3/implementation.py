@@ -1,6 +1,10 @@
+from __future__ import annotations
+
 from typing import Union, List, Any
 
 from . import *
+from ._typing import Reference
+from .typing import refobj_list_arg
 
 
 class Implementation(TopLevel):
@@ -18,21 +22,22 @@ class Implementation(TopLevel):
 
     """
 
+    built: Reference
+
     def __init__(self, identity: str,
-                 *, built: Union[Component, str] = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None, generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, built: Union[Component, str] | None = None,
+                 namespace: str | None = None,
+                 attachments: refobj_list_arg | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None, generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = SBOL_IMPLEMENTATION) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          namespace=namespace,
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.built = ReferencedObject(self, SBOL_BUILT, 0, 1,
-                                      initial_value=built)
+        setattr(self, 'built', ReferencedObject(self, SBOL_BUILT, 0, 1, initial_value=built))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_implementation` on `visitor` with `self` as the only

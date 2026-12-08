@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import math
+from collections.abc import Iterable
 from typing import Any, List, Optional, Union
 
 from .constants import (PROV_ACTIVITY, PROV_AGENT, PROV_AGENTS,
@@ -17,8 +18,9 @@ from .identified import Identified
 from .object import SBOLObject
 from .ownedobject import OwnedObject
 from .refobj_property import ReferencedObject
-from .typing import uri_list, uri_singleton
+from .typing import refobj_list_arg
 from .uri_property import URIProperty
+from ._typing import DateTimeValue, ListValue, Reference, ReferenceList
 
 
 class Usage(CustomIdentified):
@@ -33,22 +35,23 @@ class Usage(CustomIdentified):
 
     """
 
+    entity: str | None
+    roles: ListValue[str]
+
     def __init__(self, entity: str,
-                 *, roles: Optional[str, list[str]] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
-                 identity: str = None,
+                 *, roles: str | list[str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
+                 identity: str | None = None,
                  type_uri: str = PROV_USAGE) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          name=name, description=description,
                          derived_from=derived_from, generated_by=generated_by,
                          measures=measures)
-        self.entity: uri_singleton = URIProperty(self, PROV_ENTITY, 1, 1,
-                                                 initial_value=entity)
-        self.roles: uri_list = URIProperty(self, PROV_ROLES, 0, math.inf,
-                                           initial_value=roles)
+        setattr(self, 'entity', URIProperty(self, PROV_ENTITY, 1, 1, initial_value=entity))
+        setattr(self, 'roles', URIProperty(self, PROV_ROLES, 0, math.inf, initial_value=roles))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_usage` on `visitor` with `self` as the only
@@ -83,12 +86,12 @@ class Agent(CustomTopLevel):
     """
 
     def __init__(self, identity: str,
-                 *, namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, namespace: str | None = None,
+                 attachments: refobj_list_arg | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = PROV_AGENT) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          namespace=namespace,
@@ -121,12 +124,12 @@ class Plan(CustomTopLevel):
     """
 
     def __init__(self, identity: str,
-                 *, namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, namespace: str | None = None,
+                 attachments: refobj_list_arg | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = PROV_PLAN) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          namespace=namespace,
@@ -157,25 +160,26 @@ class Association(CustomIdentified):
 
     """
 
+    roles: ListValue[str]
+    plan: Reference
+    agent: Reference
+
     def __init__(self, agent: Union[str, Identified],
-                 *, roles: Optional[str, list[str]] = None,
-                 plan: Union[Identified, str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
-                 identity: str = None,
+                 *, roles: str | list[str] | None = None,
+                 plan: Union[Identified, str] | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
+                 identity: str | None = None,
                  type_uri: str = PROV_ASSOCIATION) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          name=name, description=description,
                          derived_from=derived_from, generated_by=generated_by,
                          measures=measures)
-        self.roles: uri_list = URIProperty(self, PROV_ROLES, 0, math.inf,
-                                           initial_value=roles)
-        self.plan = ReferencedObject(self, PROV_PLANS, 0, 1,
-                                     initial_value=plan)
-        self.agent = ReferencedObject(self, PROV_AGENTS, 1, 1,
-                                      initial_value=agent)
+        setattr(self, 'roles', URIProperty(self, PROV_ROLES, 0, math.inf, initial_value=roles))
+        setattr(self, 'plan', ReferencedObject(self, PROV_PLANS, 0, 1, initial_value=plan))
+        setattr(self, 'agent', ReferencedObject(self, PROV_AGENTS, 1, 1, initial_value=agent))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_association` on `visitor` with `self` as the only
@@ -222,42 +226,52 @@ class Activity(CustomTopLevel):
 
     """
 
+    types: ListValue[str]
+    start_time: DateTimeValue
+    end_time: DateTimeValue
+    usage: ListValue[Usage]
+    association: ListValue[Association]
+    informed_by: ReferenceList
+
     def __init__(self, identity: str,
-                 *, types: Optional[str, list[str]] = None,
-                 start_time: Union[str, datetime.datetime] = None,
-                 end_time: Union[str, datetime.datetime] = None,
-                 usage: List[Identified] = None,
-                 association: List[Identified] = None,
-                 informed_by: List[Identified] = None,
-                 namespace: str = None,
-                 attachments: List[str] = None,
-                 name: str = None, description: str = None,
-                 derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 *, types: str | list[str] | None = None,
+                 start_time: Union[str, datetime.datetime] | None = None,
+                 end_time: Union[str, datetime.datetime] | None = None,
+                 usage: Usage | Iterable[Usage] | None = None,
+                 association: Association | Iterable[Association] | None = None,
+                 informed_by: refobj_list_arg | None = None,
+                 namespace: str | None = None,
+                 attachments: refobj_list_arg | None = None,
+                 name: str | None = None, description: str | None = None,
+                 derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
                  type_uri: str = PROV_ACTIVITY) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          namespace=namespace,
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.types: uri_list = URIProperty(self, SBOL_TYPE, 0, math.inf,
-                                           initial_value=types)
-        self.start_time = DateTimeProperty(self, PROV_STARTED_AT_TIME, 0, 1,
-                                           initial_value=start_time)
-        self.end_time = DateTimeProperty(self, PROV_ENDED_AT_TIME, 0, 1,
-                                         initial_value=end_time)
-        self.usage = OwnedObject(self, PROV_QUALIFIED_USAGE, 0, math.inf,
-                                 initial_value=usage,
-                                 type_constraint=Usage)
-        self.association = OwnedObject(self, PROV_QUALIFIED_ASSOCIATION,
-                                       0, math.inf,
-                                       initial_value=association,
-                                       type_constraint=Association)
-        self.informed_by = OwnedObject(self, PROV_INFORMED_BY,
-                                       0, math.inf,
-                                       initial_value=informed_by,
-                                       type_constraint=Activity)
+        setattr(self, 'types', URIProperty(self, SBOL_TYPE, 0, math.inf, initial_value=types))
+        setattr(self, 'start_time', DateTimeProperty(
+            self, PROV_STARTED_AT_TIME, 0, 1,
+            initial_value=start_time,
+        ))
+        setattr(self, 'end_time', DateTimeProperty(self, PROV_ENDED_AT_TIME, 0, 1, initial_value=end_time))
+        setattr(self, 'usage', OwnedObject(
+            self, PROV_QUALIFIED_USAGE, 0, math.inf,
+            initial_value=usage,
+            type_constraint=Usage,
+        ))
+        setattr(self, 'association', OwnedObject(
+            self, PROV_QUALIFIED_ASSOCIATION, 0, math.inf,
+            initial_value=association,
+            type_constraint=Association,
+        ))
+        setattr(self, 'informed_by', ReferencedObject(
+            self, PROV_INFORMED_BY, 0, math.inf,
+            initial_value=informed_by,
+        ))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_activity` on `visitor` with `self` as the only

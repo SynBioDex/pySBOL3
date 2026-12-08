@@ -1,6 +1,10 @@
+from __future__ import annotations
+
 from typing import Optional, Union, List, Any
 
 from . import *
+from ._typing import Reference
+from .typing import refobj_list_arg
 
 
 class Constraint(Identified):
@@ -16,25 +20,26 @@ class Constraint(Identified):
 
     """
 
+    restriction: str | None
+    subject: Reference
+    object: Reference
+
     def __init__(self, restriction: str, subject: Union[Identified, str],
-                 object: Union[Identified, str], *, name: str = None,
-                 description: str = None, derived_from: List[str] = None,
-                 generated_by: List[str] = None,
-                 measures: List[SBOLObject] = None,
+                 object: Union[Identified, str], *, name: str | None = None,
+                 description: str | None = None, derived_from: List[str] | None = None,
+                 generated_by: refobj_list_arg | None = None,
+                 measures: List[SBOLObject] | None = None,
                  identity: Optional[str] = None,
                  type_uri: str = SBOL_CONSTRAINT) -> None:
         super().__init__(identity=identity, type_uri=type_uri,
                          name=name, description=description,
                          derived_from=derived_from, generated_by=generated_by,
                          measures=measures)
-        self.restriction = URIProperty(self, SBOL_RESTRICTION, 1, 1,
-                                       initial_value=restriction)
-        self.subject = ReferencedObject(self, SBOL_SUBJECT, 1, 1,
-                                        initial_value=subject)
-        self.object = ReferencedObject(self, SBOL_OBJECT, 1, 1,
-                                       initial_value=object)
+        setattr(self, 'restriction', URIProperty(self, SBOL_RESTRICTION, 1, 1, initial_value=restriction))
+        setattr(self, 'subject', ReferencedObject(self, SBOL_SUBJECT, 1, 1, initial_value=subject))
+        setattr(self, 'object', ReferencedObject(self, SBOL_OBJECT, 1, 1, initial_value=object))
 
-    def validate(self, report: ValidationReport = None) -> ValidationReport:
+    def validate(self, report: ValidationReport | None = None) -> ValidationReport:
         report = super().validate(report)
         if not self.restriction:
             message = 'Constraint must have a restriction'

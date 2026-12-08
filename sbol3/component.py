@@ -6,18 +6,28 @@ import typing
 
 from . import *
 from .typing import *
+from ._typing import ListValue, ReferenceList
 
 
 class Component(TopLevel):
+
+    types: ListValue[str]
+    roles: ListValue[str]
+    sequences: ReferenceList
+    features: ListValue[Feature]
+    interactions: ListValue[Interaction]
+    constraints: ListValue[Constraint]
+    interface: Interface | None
+    models: ReferenceList
 
     def __init__(self, identity: str, types: Optional[Union[str, typing.Sequence[str]]],
                  *,  # Keywords only after this
                  roles: Optional[Union[str, typing.Sequence[str]]] = None,
                  sequences: Optional[refobj_list_arg] = None,
-                 features: Union[Feature, typing.Sequence[Feature]] = None,
-                 constraints: Union[Constraint, typing.Sequence[Constraint]] = None,
-                 interactions: Union[Interaction, typing.Sequence[Interaction]] = None,
-                 interface: Union[Interface, typing.Sequence[Interface]] = None,
+                 features: Union[Feature, typing.Sequence[Feature]] | None = None,
+                 constraints: Union[Constraint, typing.Sequence[Constraint]] | None = None,
+                 interactions: Union[Interaction, typing.Sequence[Interaction]] | None = None,
+                 interface: Interface | None = None,
                  models: Optional[refobj_list_arg] = None,
                  namespace: Optional[str] = None,
                  attachments: Optional[refobj_list_arg] = None,
@@ -32,26 +42,33 @@ class Component(TopLevel):
                          attachments=attachments, name=name,
                          description=description, derived_from=derived_from,
                          generated_by=generated_by, measures=measures)
-        self.types = URIProperty(self, SBOL_TYPE, 1, math.inf,
-                                 initial_value=types)
-        self.roles = URIProperty(self, SBOL_ROLE, 0, math.inf,
-                                 initial_value=roles)
-        self.sequences = ReferencedObject(self, SBOL_SEQUENCES, 0, math.inf,
-                                          initial_value=sequences)
-        self.features = OwnedObject(self, SBOL_FEATURES, 0, math.inf,
-                                    initial_value=features,
-                                    type_constraint=Feature)
-        self.interactions = OwnedObject(self, SBOL_INTERACTIONS, 0, math.inf,
-                                        initial_value=interactions,
-                                        type_constraint=Interaction)
-        self.constraints = OwnedObject(self, SBOL_CONSTRAINTS, 0, math.inf,
-                                       initial_value=constraints,
-                                       type_constraint=Constraint)
-        self.interface = OwnedObject(self, SBOL_INTERFACES, 0, 1,
-                                     initial_value=interface,
-                                     type_constraint=Interface)
-        self.models = ReferencedObject(self, SBOL_MODELS, 0, math.inf,
-                                       initial_value=models)
+        setattr(self, 'types', URIProperty(self, SBOL_TYPE, 1, math.inf, initial_value=types))
+        setattr(self, 'roles', URIProperty(self, SBOL_ROLE, 0, math.inf, initial_value=roles))
+        setattr(self, 'sequences', ReferencedObject(
+            self, SBOL_SEQUENCES, 0, math.inf,
+            initial_value=sequences,
+        ))
+        setattr(self, 'features', OwnedObject(
+            self, SBOL_FEATURES, 0, math.inf,
+            initial_value=features,
+            type_constraint=Feature,
+        ))
+        setattr(self, 'interactions', OwnedObject(
+            self, SBOL_INTERACTIONS, 0, math.inf,
+            initial_value=interactions,
+            type_constraint=Interaction,
+        ))
+        setattr(self, 'constraints', OwnedObject(
+            self, SBOL_CONSTRAINTS, 0, math.inf,
+            initial_value=constraints,
+            type_constraint=Constraint,
+        ))
+        setattr(self, 'interface', OwnedObject(
+            self, SBOL_INTERFACES, 0, 1,
+            initial_value=interface,
+            type_constraint=Interface,
+        ))
+        setattr(self, 'models', ReferencedObject(self, SBOL_MODELS, 0, math.inf, initial_value=models))
 
     def accept(self, visitor: Any) -> Any:
         """Invokes `visit_component` on `visitor` with `self` as the only
