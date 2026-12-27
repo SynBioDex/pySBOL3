@@ -758,11 +758,15 @@ class Document:
             new_identity = posixpath.join(new_namespace, path, display_id)
             identity_map[top_level.identity] = top_level
             objects.append((top_level, new_identity))
-        # Now change the object identities, and then remap the referenced objects
+        # Now change the identities of the objects and all their children. The
+        # references have to wait until all the new identities are known,
+        # because an object can refer to one that comes later in the list.
         for top_level, new_identity in objects:
             top_level.namespace = new_namespace
             top_level.set_identity(new_identity)
-            top_level.update_all_dependents(identity_map)
+            top_level._update_child_identities(identity_map)
+        for top_level, _ in objects:
+            top_level._update_references(identity_map)
         # Now update any TopLevels in the update_references group. These are
         # objects that may have references to the objects that had their
         # namespace changed.

@@ -1,3 +1,4 @@
+import itertools
 import logging
 import os
 import tempfile
@@ -623,6 +624,35 @@ class TestDocument(unittest.TestCase):
         self.assertNotEqual(s1_identity, s1.identity)
         self.assertNotEqual(c1_identity, c1.identity)
         self.assertEqual(s1.identity, c1.sequences[0])
+
+    def test_change_object_namespace_any_order(self):
+        # References must be updated whether the object they refer to comes
+        # before or after the object that has the reference, both for top
+        # level objects and for the children of another top level object
+        old_namespace = 'https://github.com/synbiodex/pysbol3'
+        new_namespace = 'https://example.com/test_ns'
+        for order in itertools.permutations(range(3)):
+            with self.subTest(order=order):
+                sbol3.set_namespace(old_namespace)
+                site = sbol3.LocalSubComponent([sbol3.SBO_DNA])
+                part = sbol3.Component('part', sbol3.SBO_DNA, features=[site])
+                sub = sbol3.SubComponent(part)
+                device = sbol3.Component('device', sbol3.SBO_DNA, features=[sub])
+                site_ref = sbol3.ComponentReference(sub, site)
+                device.features.append(site_ref)
+                variable = sbol3.VariableFeature(sbol3.SBOL_ONE, sub)
+                library = sbol3.CombinatorialDerivation('library', device,
+                                                        variable_features=[variable])
+                objects = [part, device, library]
+
+                sbol3.Document.change_object_namespace([objects[i] for i in order],
+                                                       new_namespace)
+                self.assertEqual(f'{new_namespace}/part', part.identity)
+                self.assertEqual(part.identity, sub.instance_of)
+                self.assertEqual(site.identity, site_ref.refers_to)
+                self.assertEqual(sub.identity, site_ref.in_child_of)
+                self.assertEqual(device.identity, library.template)
+                self.assertEqual(sub.identity, variable.variable)
 
     def test_change_object_namespace_doc(self):
         # test with a full document of objects, changing the entire document
