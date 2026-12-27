@@ -162,13 +162,23 @@ class TopLevel(Identified):
         :param identity_map: map of identity to Identified
         :return: Nothing
         """
+        self._update_child_identities(identity_map)
+        self._update_references(identity_map)
+
+    def _update_child_identities(self, identity_map: dict[str, Identified]) -> None:
+        """Rebuild the identities of all child objects from the identity of
+        this object, and add their old identities to `identity_map`.
+        """
         # Erase the identity and display_id of the entire tree
         self.traverse(make_erase_identity_traverser(identity_map))
         # Now remove and re-add all child objects to update
         # their identities
         self._reparent_child_objects()
-        # Now remap any properties that reference old identities in the
-        # identity_map
+
+    def _update_references(self, identity_map: dict[str, Identified]) -> None:
+        """Remap any properties of this object and its children that
+        reference old identities in `identity_map`.
+        """
         self.traverse(make_update_references_traverser(identity_map))
 
     def copy(self, target_doc=None, target_namespace=None):
